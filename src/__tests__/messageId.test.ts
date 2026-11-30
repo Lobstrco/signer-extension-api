@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 // each copy of the SDK on a page is its own module instance
 const loadCopy = async () => {
@@ -10,8 +10,6 @@ const loadCopy = async () => {
 
 const prefixOf = (id: string) => id.split("-")[0];
 const counterOf = (id: string) => id.split("-")[1];
-
-afterEach(() => vi.restoreAllMocks());
 
 describe("nextMessageId", () => {
     it("is the prefix, a dash and the counter", async () => {
@@ -47,14 +45,22 @@ describe("nextMessageId", () => {
         expect(ids.map(counterOf)).toEqual(["1", "2", "3"]);
     });
 
-    it("draws the prefix on the first call, not at import", async () => {
-        const getRandomValues = vi.spyOn(crypto, "getRandomValues");
+    it("needs no global crypto", async () => {
+        const cryptoGlobal = Object.getOwnPropertyDescriptor(
+            globalThis,
+            "crypto",
+        );
+        Reflect.deleteProperty(globalThis, "crypto");
+        try {
+            expect(globalThis.crypto).toBeUndefined();
 
-        const nextMessageId = await loadCopy();
-        expect(getRandomValues).not.toHaveBeenCalled();
+            const nextMessageId = await loadCopy();
 
-        nextMessageId();
-        nextMessageId();
-        expect(getRandomValues).toHaveBeenCalledTimes(1);
+            expect(nextMessageId()).toMatch(/^[0-9a-z]+-1$/);
+        } finally {
+            if (cryptoGlobal) {
+                Object.defineProperty(globalThis, "crypto", cryptoGlobal);
+            }
+        }
     });
 });

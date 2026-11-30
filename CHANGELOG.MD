@@ -15,6 +15,12 @@ Release candidate of 3.2.0, published under the `next` dist-tag: `npm install
   Base reject with the existing `"Network is not supported"`, and `getSupportedNetworks` does
   not list them. No function, message type or error string is added
 
+## Bug fixes
+- Calls made in the same millisecond could receive each other's replies: the id pairing a call
+  with its reply was the clock plus a random fraction, which has only 4096 values per
+  millisecond at today's timestamps. It is now a random prefix per copy of the SDK plus a
+  counter, and every extension build returns it unchanged
+
 # v3.1.0-rc.1
 
 Release candidate of 3.1.0, published under the `next` dist-tag: `npm install

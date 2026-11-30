@@ -3,6 +3,7 @@ import {
     EXTERNAL_MSG_RESPONSE,
     EXTERNAL_SERVICE_TYPES,
 } from "../protocol/messages";
+import { nextMessageId } from "./messageId";
 
 interface Msg {
     [key: string]: any;
@@ -21,7 +22,7 @@ const PROBE_FALLBACKS: Partial<Record<EXTERNAL_SERVICE_TYPES, unknown>> = {
 
 export const sendMessageToContentScript = (msg: Msg): Promise<any> => {
     // correlates the reply; without it concurrent calls all resolve with the first one back
-    const MESSAGE_ID = Date.now() + Math.random();
+    const MESSAGE_ID = nextMessageId();
 
     window.postMessage(
         { source: EXTERNAL_MSG_REQUEST, messageId: MESSAGE_ID, ...msg },

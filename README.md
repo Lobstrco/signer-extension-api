@@ -112,8 +112,8 @@ await getPublicKey({ network: NETWORK.ripple }); // the XRP Ledger wallet
 Connections are kept per network: asking for a Stellar wallet and asking for an XRP Ledger
 wallet are two separate approvals, and each is remembered on its own.
 
-Ask the extension what it supports rather than assuming — an older build will not know a
-network your code was written for:
+Ask the extension which networks it serves through this SDK rather than assuming — an older
+build will not know a network your code was written for:
 
 ```javascript
 import { getSupportedNetworks, supportsNetwork, NETWORK } from "@lobstrco/signer-extension-api";
@@ -128,8 +128,10 @@ for (const entry of await getSupportedNetworks()) {
 ```
 
 `available: false` means the extension knows the network but cannot use it right now. That is
-different from the network being absent from the list, which means this build has never heard
-of it. Treat an unknown string as unknown — do not fall back to Stellar.
+different from the network being absent from the list, which means this build does not serve it
+through this SDK: either it has never heard of the network, or it serves it another way, as with
+[Ethereum and Base](#ethereum-and-base). Treat an unknown string as unknown — do not fall back to
+Stellar.
 
 `NETWORK` is an enum of the networks this SDK version knows (`stellar`, `ripple`, `solana`,
 `ethereum`, `base`), but the `network` parameter accepts any string, so a page written today can
@@ -140,9 +142,10 @@ name a network a later extension adds.
 `NETWORK.ethereum` and `NETWORK.base` name LOBSTR's two EVM networks, but this SDK does not
 connect or sign on them. A dApp finds LOBSTR there through EIP-6963 discovery (the wallet
 announces itself as `"LOBSTR"` with `rdns` `co.lobstr.wallet`) and uses its EIP-1193 provider,
-as it would any injected wallet. `getPublicKey`, `getConnectedWallet`, `signTransaction` and
-`signMessage` naming either network reject with `"Network is not supported"`, and
-`getSupportedNetworks` does not list them.
+as it would any injected wallet. That discovery is the only way in: the extension leaves
+`window.ethereum` unset, so a dApp that looks only at `window.ethereum` will not find LOBSTR.
+`getPublicKey`, `getConnectedWallet`, `signTransaction` and `signMessage` naming either network
+reject with `"Network is not supported"`, and `getSupportedNetworks` does not list them.
 
 ## API
 

@@ -68,4 +68,20 @@ describe("the networks the README documents", () => {
             expect(section).toContain('"Network is not supported"');
         },
     );
+
+    it("warns that a dApp looking only at window.ethereum will not find LOBSTR", () => {
+        const section = README.split("### Ethereum and Base")[1]?.split(
+            "\n## ",
+        )[0];
+
+        expect(section).toContain("`window.ethereum` unset");
+    });
+
+    it("tells pages a missing network may be served outside the SDK", () => {
+        const networks = README.split("\n## Networks")[1]?.split(
+            "### Ethereum and Base",
+        )[0];
+
+        expect(networks).toContain("(#ethereum-and-base)");
+    });
 });
